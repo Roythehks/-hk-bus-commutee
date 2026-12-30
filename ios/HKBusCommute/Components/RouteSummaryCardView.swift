@@ -74,6 +74,9 @@ struct RouteSummaryCardView: View {
         if isFreeDeparture {
             return "自由出發模式"
         }
+        if let board = plannedBoardTime {
+            return "預計 \(TimeFormat.hhmm(from: board)) 上車"
+        }
         let wait = plan.legs.first.map { Int($0.waitMinsTypical) } ?? 0
         if let margin = plan.marginMinsTypical {
             if margin >= 0 {
@@ -87,10 +90,19 @@ struct RouteSummaryCardView: View {
 
     private var isFreeDeparture: Bool {
         if noService { return false }
+        if plannedBoardTime != nil { return false }
         if let margin = plan.marginMinsTypical, margin < -90 {
             return true
         }
         return false
+    }
+
+    private var plannedBoardTime: Date? {
+        guard let iso = plan.legs.first?.boardingTimeIso,
+              let board = TimeFormat.date(from: iso),
+              board.timeIntervalSinceNow > 90 * 60
+        else { return nil }
+        return board
     }
 
     private var statusIcon: String {

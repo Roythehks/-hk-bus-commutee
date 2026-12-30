@@ -11,7 +11,10 @@ pub mod scorer;
 pub mod store;
 pub mod timeutil;
 
-pub use engine::{collect_board_stop_ids, evaluate_plan, evaluate_profile, EvalInput};
+pub use engine::{
+    collect_board_stop_ids, evaluate_plan, evaluate_plan_for_arrival, evaluate_profile,
+    evaluate_profile_for_arrival, EvalInput,
+};
 pub use error::{CommuteError, Result};
 pub use model::*;
 pub use provider::kmb::KmbProvider;
@@ -148,6 +151,24 @@ impl CommuteService {
             pinned_plans: plans,
             allow_auto_discover: true,
         };
+        if let Some(deadline) = profile.deadline_hhmm.clone() {
+            let stop_ids = collect_board_stop_ids(&profile.pinned_plans);
+            let snapshot = self.kmb.fetch_stop_etas(&stop_ids).await?;
+            let graph = self.store.load_graph()?;
+            let view = StoreGraph {
+                store: &self.store,
+                graph,
+            };
+            return evaluate_profile_for_arrival(
+                &profile,
+                &EvalInput {
+                    now,
+                    snapshot: &snapshot,
+                    graph: &view,
+                },
+                &deadline,
+            );
+        }
         self.evaluate_loaded_profile(&profile, now).await
     }
 

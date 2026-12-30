@@ -173,6 +173,20 @@ struct ActiveNavigationView: View {
                     .padding(.vertical, 28)
                     .opacity(revealed ? 1 : 0)
                     .animation(WarmMotion.stagger(1, reduceMotion: reduceMotion), value: revealed)
+                } else if step.kind == .wait, isPlannedLater(step) {
+                    VStack(spacing: 8) {
+                        Text(step.targetDate.map(TimeFormat.hhmm(from:)) ?? "--:--")
+                            .font(.warmRounded(.title, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(WarmTheme.textPrimary)
+                        Text("預計上車時間，出發前再核對實時班次")
+                            .font(.warmRounded(.footnote))
+                            .foregroundStyle(WarmTheme.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 28)
+                    .opacity(revealed ? 1 : 0)
+                    .animation(WarmMotion.stagger(1, reduceMotion: reduceMotion), value: revealed)
                 } else {
                     BusCountdownRingView(
                         title: step.timerTitle,
@@ -316,6 +330,11 @@ struct ActiveNavigationView: View {
         .frame(maxWidth: .infinity)
         .background(WarmTheme.bgCanvas)
         .zIndex(1)
+    }
+
+    private func isPlannedLater(_ step: NavigationStep) -> Bool {
+        guard step.served, let target = step.targetDate else { return false }
+        return target.timeIntervalSinceNow > 90 * 60
     }
 
     private func timerSubtitle(_ step: NavigationStep) -> String {

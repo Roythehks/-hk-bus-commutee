@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration, FixedOffset};
+use chrono::{DateTime, Duration, FixedOffset, Timelike};
 
 use crate::error::{CommuteError, Result};
 use crate::guide::{build_alight_guide, GuideRequest};
@@ -8,7 +8,7 @@ use crate::model::{
 };
 use crate::scorer::score_plan;
 use crate::store::GraphView;
-use crate::timeutil::{add_minutes, ceil_minutes_until};
+use crate::timeutil::{add_minutes, ceil_minutes_until, resolve_hhmm};
 
 pub struct EvalInput<'a> {
     pub now: DateTime<FixedOffset>,
@@ -423,6 +423,234 @@ fn clamp_headway(mins: u16) -> f64 {
 
 fn clamp_headway_f(mins: f64) -> f64 {
     mins.clamp(3.0, 45.0)
+}
+
+const LIVE_HORIZON_MINS: i64 = 90;
+const ARRIVE_EARLY_MINS: i64 = 40;
+const ARRIVE_LATE_MINS: i64 = 10;
+
+/// Evaluate a plan for a chosen arrival time.
+/// Live ETA is used when it can already see a trip that arrives near `target`.
+/// When the target boarding is beyond the live window, daytime or night service
+/// is projected from the route's usual hours and marked as scheduled.
+pub fn evaluate_plan_for_arrival(
+    profile: &CommuteProfile,
+    plan: &CommutePlan,
+    input: &EvalInput<'_>,
+    target: DateTime<FixedOffset>,
+) -> Result<PlanEvaluation> {
+    let live = evaluate_plan(profile, plan, input)?;
+    if arrival_matches_target(&live, target) {
+        return Ok(live);
+    }
+
+    let planned_board = target - Duration::minutes(estimated_trip_mins(plan));
+    if planned_board > input.now + Duration::minutes(LIVE_HORIZON_MINS) {
+        if let Some(projected) = project_plan_for_arrival(profile, plan, input, target)? {
+            return Ok(projected);
+        }
+    }
+
+    Ok(no_service_for_target(profile, plan, input, target))
+}
+
+pub fn evaluate_profile_for_arrival(
+    profile: &CommuteProfile,
+    input: &EvalInput<'_>,
+    deadline_hhmm: &str,
+) -> Result<Vec<PlanEvaluation>> {
+    let target = resolve_hhmm(deadline_hhmm, input.now)?;
+    let mut out = Vec::new();
+    for plan in &profile.pinned_plans {
+        out.push(evaluate_plan_for_arrival(profile, plan, input, target)?);
+    }
+    let matched = out.iter().any(|eval| arrival_matches_target(eval, target));
+    if matched {
+        out.retain(|eval| arrival_matches_target(eval, target));
+    }
+    out.sort_by(|a, b| {
+        let da = (a.eta_typical - target).num_minutes().abs();
+        let db = (b.eta_typical - target).num_minutes().abs();
+        da.cmp(&db).then_with(|| {
+            a.score
+                .partial_cmp(&b.score)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+    });
+    Ok(out)
+}
+
+fn arrival_matches_target(eval: &PlanEvaluation, target: DateTime<FixedOffset>) -> bool {
+    if eval.legs.is_empty() || eval.legs.iter().any(|leg| !leg.served) {
+        return false;
+    }
+    let delta = (eval.eta_typical - target).num_minutes();
+    delta >= -ARRIVE_EARLY_MINS && delta <= ARRIVE_LATE_MINS
+}
+
+fn estimated_trip_mins(plan: &CommutePlan) -> i64 {
+    let mut mins = i64::from(plan.walk_after_mins);
+    for leg in &plan.legs {
+        mins += i64::from(leg.walk_before_mins);
+        let ride = leg
+            .options
+            .iter()
+            .map(|option| option.ride_mins_typical)
+            .min()
+            .unwrap_or(20);
+        let headway = leg
+            .options
+            .iter()
+            .map(|option| option.fallback_headway_mins)
+            .min()
+            .unwrap_or(12);
+        mins += i64::from(ride) + i64::from(headway.max(1) / 2).max(1);
+    }
+    mins.max(1)
+}
+
+fn project_plan_for_arrival(
+    profile: &CommuteProfile,
+    plan: &CommutePlan,
+    input: &EvalInput<'_>,
+    target: DateTime<FixedOffset>,
+) -> Result<Option<PlanEvaluation>> {
+    let total = estimated_trip_mins(plan);
+    let mut cursor = target - Duration::minutes(total);
+    let mut legs_out = Vec::new();
+    let mut transfer_wait = None;
+
+    for (idx, leg) in plan.legs.iter().enumerate() {
+        cursor += Duration::minutes(i64::from(leg.walk_before_mins));
+        let Some(option) = leg
+            .options
+            .iter()
+            .find(|option| route_in_service_window(&option.route, cursor))
+        else {
+            return Ok(None);
+        };
+        let headway = clamp_headway(option.fallback_headway_mins);
+        let wait = ((headway / 2.0).ceil() as u16).max(1);
+        let boarding = cursor + Duration::minutes(i64::from(wait));
+        if !route_in_service_window(&option.route, boarding) {
+            return Ok(None);
+        }
+        let ride = input.graph.ride_times(option, boarding);
+        let next_board = plan
+            .legs
+            .get(idx + 1)
+            .and_then(|next| next.options.first())
+            .map(|option| option.board_stop_id.as_str());
+        let is_last = idx + 1 == plan.legs.len();
+        let guide = build_alight_guide(
+            input.graph,
+            GuideRequest {
+                option,
+                destination: &profile.destination,
+                next_board_stop_id: next_board,
+                is_last_leg: is_last,
+                final_walk_note: if is_last {
+                    plan.final_walk_note.as_deref()
+                } else {
+                    None
+                },
+            },
+        );
+        let board_stop = input.graph.stop(&option.board_stop_id);
+        if idx > 0 {
+            transfer_wait = Some(wait);
+        }
+        legs_out.push(EvaluatedLeg {
+            chosen_route: option.route.clone(),
+            pool_routes: leg.options.iter().map(|item| item.route.clone()).collect(),
+            board_stop_name: board_stop
+                .as_ref()
+                .map(|stop| stop.name_tc.clone())
+                .unwrap_or_else(|| option.board_stop_id.clone()),
+            board_bay_code: board_stop.and_then(|stop| stop.bay_code),
+            boarding_time: boarding,
+            wait_mins_typical: wait,
+            wait_mins_p85: (headway.ceil() as u16).max(wait),
+            ride_mins_typical: ride.typical,
+            ride_mins_p85: ride.p85,
+            confidence: WaitConfidence::ScheduledOnly,
+            served: true,
+            alight_guide: guide,
+        });
+        cursor = boarding + Duration::minutes(i64::from(ride.typical));
+    }
+
+    cursor += Duration::minutes(i64::from(plan.walk_after_mins));
+    let mut evaluation = PlanEvaluation {
+        plan_id: plan.id.clone(),
+        plan_name: plan.name.clone(),
+        is_direct: plan.legs.len() == 1,
+        legs: legs_out,
+        transfer_wait_mins_typical: transfer_wait,
+        transfer_wait_mins_p85: transfer_wait,
+        eta_typical: cursor,
+        eta_p85: cursor,
+        margin_mins_typical: None,
+        margin_mins_p85: None,
+        status: crate::model::ArrivalStatus::Late,
+        score: 0.0,
+        warnings: vec!["按到達時間推算，出發前請再核對實時班次".into()],
+    };
+    score_plan(profile, &mut evaluation, input.now, true, true);
+    if !arrival_matches_target(&evaluation, target) {
+        return Ok(None);
+    }
+    Ok(Some(evaluation))
+}
+
+fn no_service_for_target(
+    profile: &CommuteProfile,
+    plan: &CommutePlan,
+    input: &EvalInput<'_>,
+    target: DateTime<FixedOffset>,
+) -> PlanEvaluation {
+    let mut evaluation = evaluate_plan(profile, plan, input).unwrap_or_else(|_| PlanEvaluation {
+        plan_id: plan.id.clone(),
+        plan_name: plan.name.clone(),
+        is_direct: plan.legs.len() == 1,
+        legs: Vec::new(),
+        transfer_wait_mins_typical: None,
+        transfer_wait_mins_p85: None,
+        eta_typical: target,
+        eta_p85: target,
+        margin_mins_typical: None,
+        margin_mins_p85: None,
+        status: crate::model::ArrivalStatus::Late,
+        score: 0.0,
+        warnings: vec!["暫無班次：這個到達時間未有合適班次".into()],
+    });
+    if evaluation.legs.iter().any(|leg| leg.served) {
+        // Live buses exist, but they arrive too early or too late for the chosen time.
+        for leg in &mut evaluation.legs {
+            leg.served = false;
+        }
+        evaluation.warnings = vec!["暫無班次：這個到達時間未有合適班次".into()];
+        evaluation.status = crate::model::ArrivalStatus::Late;
+    }
+    evaluation
+}
+
+fn route_in_service_window(route: &str, when: DateTime<FixedOffset>) -> bool {
+    let mins = when.hour() as i32 * 60 + when.minute() as i32;
+    if is_night_route(route) {
+        mins >= 23 * 60 || mins < 6 * 60
+    } else {
+        mins >= 5 * 60 + 30 || mins < 45
+    }
+}
+
+fn is_night_route(route: &str) -> bool {
+    let mut chars = route.chars();
+    matches!(chars.next(), Some('N' | 'n'))
+        && chars
+            .next()
+            .map(|ch| ch.is_ascii_alphanumeric())
+            .unwrap_or(false)
 }
 
 pub fn collect_board_stop_ids(plans: &[CommutePlan]) -> Vec<String> {
@@ -990,5 +1218,125 @@ mod tests {
         assert_eq!(list[1].plan_id, "tight");
         assert_eq!(list[2].plan_id, "late");
         assert!(safe.score < late.score);
+    }
+
+    fn daytime_plan(route: &str) -> CommutePlan {
+        CommutePlan {
+            id: format!("direct_{route}"),
+            name: "直達".into(),
+            walk_after_mins: 4,
+            final_walk_note: None,
+            legs: vec![Leg {
+                walk_before_mins: 3,
+                transfer_override_key: None,
+                options: vec![option(route, "HOME_11D", "SSP", 30, 38, 12)],
+            }],
+        }
+    }
+
+    #[test]
+    fn overnight_target_arrival_projects_daytime_bus() {
+        let plan = daytime_plan("11D");
+        let profile = profile_with(plan.clone(), Some("11:00"));
+        let mut row = eta("HOME_11D", "11D", 1, None, false);
+        row.remark_tc = "最後班次已過".into();
+        let snap = snapshot(vec![row]);
+        let g = graph();
+        let eval = evaluate_plan_for_arrival(
+            &profile,
+            &plan,
+            &EvalInput {
+                now: ts("2026-12-30T02:00:00+08:00"),
+                snapshot: &snap,
+                graph: &g,
+            },
+            ts("2026-12-30T11:00:00+08:00"),
+        )
+        .unwrap();
+        assert!(eval.legs[0].served);
+        assert_eq!(eval.legs[0].confidence, WaitConfidence::ScheduledOnly);
+        let delta = (eval.eta_typical - ts("2026-12-30T11:00:00+08:00"))
+            .num_minutes()
+            .abs();
+        assert!(delta <= 40, "arrival drifted by {delta} minutes");
+        assert!(eval.legs[0].boarding_time > ts("2026-12-30T09:00:00+08:00"));
+    }
+
+    #[test]
+    fn overnight_target_hides_night_route_for_late_morning() {
+        let plan = daytime_plan("N11");
+        let profile = profile_with(plan.clone(), Some("11:00"));
+        let snap = snapshot(vec![eta("HOME_11D", "N11", 1, None, false)]);
+        let g = graph();
+        let eval = evaluate_plan_for_arrival(
+            &profile,
+            &plan,
+            &EvalInput {
+                now: ts("2026-12-30T02:00:00+08:00"),
+                snapshot: &snap,
+                graph: &g,
+            },
+            ts("2026-12-30T11:00:00+08:00"),
+        )
+        .unwrap();
+        assert!(!eval.legs[0].served);
+    }
+
+    #[test]
+    fn early_live_bus_is_hidden_when_target_is_later() {
+        let plan = daytime_plan("11D");
+        let profile = profile_with(plan.clone(), Some("11:00"));
+        let snap = snapshot(vec![eta(
+            "HOME_11D",
+            "11D",
+            1,
+            Some("2026-12-30T08:05:00+08:00"),
+            false,
+        )]);
+        let g = graph();
+        let mut evals = evaluate_profile_for_arrival(
+            &profile,
+            &EvalInput {
+                now: ts("2026-12-30T08:00:00+08:00"),
+                snapshot: &snap,
+                graph: &g,
+            },
+            "11:00",
+        )
+        .unwrap();
+        assert_eq!(evals.len(), 1);
+        let eval = evals.pop().unwrap();
+        assert!(eval.legs[0].served);
+        assert!(eval.eta_typical >= ts("2026-12-30T10:20:00+08:00"));
+        assert!(eval.eta_typical <= ts("2026-12-30T11:10:00+08:00"));
+    }
+
+    #[test]
+    fn live_bus_near_target_is_kept() {
+        let plan = daytime_plan("11D");
+        let profile = profile_with(plan.clone(), Some("11:00"));
+        let snap = snapshot(vec![eta(
+            "HOME_11D",
+            "11D",
+            1,
+            Some("2026-12-30T10:20:00+08:00"),
+            false,
+        )]);
+        let g = graph();
+        let eval = evaluate_plan_for_arrival(
+            &profile,
+            &plan,
+            &EvalInput {
+                now: ts("2026-12-30T10:10:00+08:00"),
+                snapshot: &snap,
+                graph: &g,
+            },
+            ts("2026-12-30T11:00:00+08:00"),
+        )
+        .unwrap();
+        // board 10:20 + ride 30 + walk 4 = 10:54
+        assert!(eval.legs[0].served);
+        assert_eq!(eval.legs[0].confidence, WaitConfidence::LiveGps);
+        assert_eq!(eval.eta_typical, ts("2026-12-30T10:54:00+08:00"));
     }
 }
