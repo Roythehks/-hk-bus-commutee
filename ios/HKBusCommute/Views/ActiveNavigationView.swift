@@ -250,16 +250,19 @@ struct ActiveNavigationView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .warmCard(active: true)
+        .clipped()
     }
 
     private func routeBadge(_ step: NavigationStep) -> some View {
-        HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(step.routeLabel)
                 .font(.warmRounded(.headline, weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(WarmTheme.accentWarm, in: Capsule())
+                .background(WarmTheme.accentWarm, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(2)
             if let bay = step.boardBayCode, !bay.isEmpty {
                 Text("月台 \(bay)")
                     .font(.warmRounded(.subheadline, weight: .semibold))
@@ -269,6 +272,7 @@ struct ActiveNavigationView: View {
                     .background(WarmTheme.bgCardActive, in: Capsule())
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var bottomBar: some View {
@@ -290,7 +294,9 @@ struct ActiveNavigationView: View {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 18)
+        .frame(maxWidth: .infinity)
         .background(WarmTheme.bgCanvas)
+        .zIndex(1)
     }
 
     private func timerSubtitle(_ step: NavigationStep) -> String {

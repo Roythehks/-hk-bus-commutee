@@ -152,6 +152,10 @@ final class EngineStore: ObservableObject {
 
     func reverseProfile(id: String) async throws {
         guard let engine else { return }
+        isBusy = true
+        errorText = nil
+        statusText = "對調起點與終點，重新搵回程巴士…"
+        defer { isBusy = false }
         let newId = id == "default" ? "homebound" : "\(id)-return"
         try engine.reverseProfile(id: id, newId: newId)
         reloadProfiles(engine)
@@ -183,17 +187,10 @@ final class EngineStore: ObservableObject {
 
     func makeHomeboundProfile() async {
         guard let engine, let sourceId = currentProfile?.id else { return }
-        isBusy = true
-        errorText = nil
         do {
-            let newId = sourceId == "default" ? "homebound" : "\(sourceId)-return"
-            try engine.reverseProfile(id: sourceId, newId: newId)
-            reloadProfiles(engine)
-            profileId = newId
-            try await refresh()
+            try await reverseProfile(id: sourceId)
         } catch {
             errorText = Self.describe(error)
-            isBusy = false
         }
     }
 

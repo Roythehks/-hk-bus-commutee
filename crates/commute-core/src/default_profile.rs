@@ -6,6 +6,7 @@ use crate::model::{
     BusOption, CommutePlan, CommuteProfile, CrossingType, Direction, Leg, Operator, PlaceAnchor,
     TransferOverride,
 };
+use crate::router::discover_candidate_plans;
 use crate::store::Store;
 
 #[derive(Debug, Deserialize)]
@@ -245,75 +246,62 @@ fn pick_hub_stop(
 }
 
 pub fn reverse_profile(store: &Store, source: &CommuteProfile, new_id: &str) -> Result<CommuteProfile> {
-    let mut plans = Vec::new();
-    for plan in &source.pinned_plans {
-        let mut legs = Vec::new();
-        for leg in plan.legs.iter().rev() {
-            let mut options = Vec::new();
-            for opt in &leg.options {
-                let rev_dir = opt.direction.reverse();
-                let seq = store.route_stops(opt.operator, &opt.route, rev_dir, &opt.service_type)?;
-                if seq.is_empty() {
-                    return Err(CommuteError::Data(format!(
-                        "反向路線 {} {:?} 不存在，無法自動反轉",
-                        opt.route, rev_dir
-                    )));
-                }
-                let orig_alight = store
-                    .get_stop(opt.operator, &opt.alight_stop_id)?
-                    .ok_or_else(|| CommuteError::Data("missing alight".into()))?;
-                let orig_board = store
-                    .get_stop(opt.operator, &opt.board_stop_id)?
-                    .ok_or_else(|| CommuteError::Data("missing board".into()))?;
-                let new_board = pick_closest_stop(store, &seq, orig_alight.lat, orig_alight.lon, None)?;
-                let new_alight = pick_closest_stop(
-                    store,
-                    &seq,
-                    orig_board.lat,
-                    orig_board.lon,
-                    Some(new_board.seq),
-                )?;
-                options.push(BusOption {
-                    operator: opt.operator,
-                    route: opt.route.clone(),
-                    direction: rev_dir,
-                    service_type: opt.service_type.clone(),
-                    board_stop_id: new_board.stop_id,
-                    alight_stop_id: new_alight.stop_id,
-                    ride_mins_typical: opt.ride_mins_typical,
-                    ride_mins_p85: opt.ride_mins_p85,
-                    fallback_headway_mins: opt.fallback_headway_mins,
-                });
-            }
-            legs.push(Leg {
-                walk_before_mins: if legs.is_empty() {
-                    plan.walk_after_mins
-                } else {
-                    leg.walk_before_mins
-                },
-                options,
-                transfer_override_key: None,
-            });
-        }
-        plans.push(CommutePlan {
-            id: format!("{}_rev", plan.id),
-            name: format!("{}（回程）", plan.name),
-            legs,
-            walk_after_mins: plan.legs.first().map(|l| l.walk_before_mins).unwrap_or(5),
-            final_walk_note: None,
-        });
+    let origin = source.destination.clone();
+    let destination = source.origin.clone();
+    let graph = store.load_graph()?;
+    let candidates = discover_candidate_plans(
+        &graph,
+        origin.lat,
+        origin.lon,
+        destination.lat,
+        destination.lon,
+        5,
+    );
+    if candidates.is_empty() {
+        return Err(CommuteError::NoUpcomingBus(
+            "回程找不到可用的純巴士方案，未生成回程設定檔".into(),
+        ));
+    }
+
+    let mut plans: Vec<CommutePlan> = candidates
+        .iter()
+        .filter(|candidate| candidate.is_recommended_default)
+        .map(|candidate| candidate.plan.clone())
+        .collect();
+    if plans.is_empty() {
+        plans = candidates.into_iter().map(|candidate| candidate.plan).collect();
     }
 
     Ok(CommuteProfile {
         id: new_id.to_string(),
-        name: format!("{}（回程）", source.name),
-        origin: source.destination.clone(),
-        destination: source.origin.clone(),
+        name: reverse_profile_name(source),
+        origin,
+        destination,
         deadline_hhmm: None,
         safety_buffer_mins: source.safety_buffer_mins,
         pinned_plans: plans,
         allow_auto_discover: source.allow_auto_discover,
     })
+}
+
+fn reverse_profile_name(source: &CommuteProfile) -> String {
+    let origin = source.origin.label.trim();
+    let destination = source.destination.label.trim();
+    let auto = format!("{origin} to {destination}");
+    let arrow = format!("{origin} ➔ {destination}");
+    let name = source.name.trim();
+    if name.is_empty() || name == auto || name == arrow {
+        format!("{destination} to {origin}")
+    } else if let Some(base) = name.strip_suffix("（回程）") {
+        let base = base.trim();
+        if base.is_empty() {
+            format!("{destination} to {origin}")
+        } else {
+            base.to_string()
+        }
+    } else {
+        format!("{name}（回程）")
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -332,6 +320,130 @@ pub struct HubGuidePair {
     pub walk_mins: u16,
     pub headline_override: Option<String>,
     pub landmark_note: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::{Direction, Operator, RouteStopRecord, StopRecord};
+
+    fn place(id: &str, label: &str, lat: f64, lon: f64) -> PlaceAnchor {
+        PlaceAnchor {
+            id: id.into(),
+            label: label.into(),
+            lat,
+            lon,
+        }
+    }
+
+    fn stop(id: &str, name: &str, lat: f64, lon: f64) -> StopRecord {
+        StopRecord {
+            operator: Operator::Kmb,
+            stop_id: id.into(),
+            name_tc: name.into(),
+            name_en: name.into(),
+            lat,
+            lon,
+            bay_code: None,
+        }
+    }
+
+    fn route_stop(route: &str, seq: u32, stop_id: &str) -> RouteStopRecord {
+        RouteStopRecord {
+            operator: Operator::Kmb,
+            route: route.into(),
+            direction: Direction::Outbound,
+            service_type: "1".into(),
+            seq,
+            stop_id: stop_id.into(),
+        }
+    }
+
+    fn seed_one_way(store: &Store) {
+        store.insert_stop(&stop("N", "北區", 22.5817, 114.1774)).unwrap();
+        store.insert_stop(&stop("S", "西九", 22.4170, 114.1970)).unwrap();
+        store
+            .insert_route("11B", Direction::Outbound, "1", "北區", "西九")
+            .unwrap();
+        store.insert_route_stop(&route_stop("11B", 1, "N")).unwrap();
+        store.insert_route_stop(&route_stop("11B", 2, "S")).unwrap();
+    }
+
+    fn seed_return(store: &Store) {
+        store
+            .insert_route("296D", Direction::Outbound, "1", "西九", "北區")
+            .unwrap();
+        store.insert_route_stop(&route_stop("296D", 1, "S")).unwrap();
+        store.insert_route_stop(&route_stop("296D", 2, "N")).unwrap();
+    }
+
+    fn outbound_profile() -> CommuteProfile {
+        CommuteProfile {
+            id: "work".into(),
+            name: "北區 to 西九".into(),
+            origin: place("o", "北區", 22.5820, 114.1780),
+            destination: place("d", "西九", 22.4175, 114.1990),
+            deadline_hhmm: None,
+            safety_buffer_mins: 10,
+            pinned_plans: vec![CommutePlan {
+                id: "old".into(),
+                name: "37X".into(),
+                legs: vec![Leg {
+                    walk_before_mins: 4,
+                    options: vec![BusOption {
+                        operator: Operator::Kmb,
+                        route: "37X".into(),
+                        direction: Direction::Inbound,
+                        service_type: "1".into(),
+                        board_stop_id: "N".into(),
+                        alight_stop_id: "S".into(),
+                        ride_mins_typical: 40,
+                        ride_mins_p85: 50,
+                        fallback_headway_mins: 15,
+                    }],
+                    transfer_override_key: None,
+                }],
+                walk_after_mins: 5,
+                final_walk_note: None,
+            }],
+            allow_auto_discover: true,
+        }
+    }
+
+    #[test]
+    fn reverse_does_not_save_when_return_search_has_no_bus() {
+        let store = Store::open_in_memory().unwrap();
+        seed_one_way(&store);
+        let err = reverse_profile(&store, &outbound_profile(), "homebound").unwrap_err();
+        assert!(
+            matches!(err, CommuteError::NoUpcomingBus(_)),
+            "expected no-match refusal, got {err:?}"
+        );
+    }
+
+    #[test]
+    fn reverse_swaps_places_and_keeps_only_rediscovered_buses() {
+        let store = Store::open_in_memory().unwrap();
+        seed_one_way(&store);
+        seed_return(&store);
+        let source = outbound_profile();
+        let reversed = reverse_profile(&store, &source, "homebound").unwrap();
+
+        assert_eq!(reversed.origin.label, "西九");
+        assert_eq!(reversed.destination.label, "北區");
+        assert_eq!(reversed.name, "西九 to 北區");
+        assert!(!reversed.pinned_plans.is_empty());
+        let routes: Vec<_> = reversed
+            .pinned_plans
+            .iter()
+            .flat_map(|plan| plan.legs.iter())
+            .flat_map(|leg| leg.options.iter())
+            .map(|opt| opt.route.as_str())
+            .collect();
+        assert!(routes.contains(&"296D"), "return search should keep 296D: {routes:?}");
+        assert!(!routes.contains(&"37X"), "old one-way option must not be inverted: {routes:?}");
+        assert!(!routes.contains(&"11B"), "outbound-only 11B is the wrong direction: {routes:?}");
+    }
 }
 
 pub fn install_hub_guides(store: &Store, file: &HubGuideFile) -> Result<usize> {
