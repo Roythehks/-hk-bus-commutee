@@ -1,0 +1,496 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		085BC94778382230CAA68585 /* EngineStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2630071771E41FCFA05DF6 /* EngineStore.swift */; };
+		130A2D2B12CBBE6E6CBC2F16 /* CommuteFFI.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 589FC3E593892C41B502FFEB /* CommuteFFI.xcframework */; };
+		22BA464D421B3954983BB24E /* ActiveNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432551C8E304B82DC3FCF0CA /* ActiveNavigationView.swift */; };
+		23B977DB1FCE83E4FFCB276A /* CompassGuideCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7CDD83333B094B9923ED3A4 /* CompassGuideCardView.swift */; };
+		24C3262B1420F648B63E8730 /* BusCountdownRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56B75F2A809CCC1B08107B47 /* BusCountdownRingView.swift */; };
+		3E05E1F186E4B0AE66C0BC0F /* MotionTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 615B4EF4E4788CD253762AA9 /* MotionTokens.swift */; };
+		42790058252ED7A491AECB56 /* CustomRouteBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EB2CEB00E04E78F61F6B0D /* CustomRouteBuilderView.swift */; };
+		4805502DC274DEA634D4C381 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B67F6490BE22C4EF15A4CA1B /* Assets.xcassets */; };
+		4B6F04E74AC78855EBD4E847 /* CatMoodState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0142A854198455B6B0391C5 /* CatMoodState.swift */; };
+		4D34D3264D40CE9653E27B51 /* RouteSummaryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4992F7E2C04C7E415722B04 /* RouteSummaryCardView.swift */; };
+		4F021E5EA1824DB6A263FEF5 /* HKBusCommuteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A260DB4F298EDB359D4A62E /* HKBusCommuteApp.swift */; };
+		56142FBE48DF80B5211907DA /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 627A2BD0D187F42705F8B2BF /* HomeView.swift */; };
+		565D2BA92DF27EDE1F69DEE4 /* NavigationStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 848B9835FD5F34747B482D60 /* NavigationStep.swift */; };
+		5D1E45FBE36970917BB0C695 /* commute_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C9FE6B3CA9D26690F83A67 /* commute_ffi.swift */; };
+		61C500411944BCD8C30286E2 /* LazyCatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE46C05473EF58A56C5971A8 /* LazyCatView.swift */; };
+		6B3B47B2D87D241E77839F8D /* WarmCardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9C9D61E89C37CE70357584 /* WarmCardStyle.swift */; };
+		73E0540B1C984B898F7CF475 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6971234FBEC76418FC6A5CE /* DiscoverView.swift */; };
+		80CC0F49848664CDD6F27AA7 /* CandidateRoutePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081A989E6D0E7F0101905D77 /* CandidateRoutePickerView.swift */; };
+		82E6200BDA9FA5B6E1E9ECA9 /* WarmTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACAF3B8D9B9ADF549490A18E /* WarmTheme.swift */; };
+		8796662D8F515ADFD3498C8A /* commute.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = 9F6C409E500739B66AD70D01 /* commute.sqlite */; };
+		9DB5DD55AAC52F356E801962 /* MapLinkParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DE4D8BC9C5C5C4E3D7504A3 /* MapLinkParser.swift */; };
+		A60F3498FACDF4ED545E596C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08BB4CE473EC4539E9C9132C /* ContentView.swift */; };
+		C189DB54CE99198AE6E45938 /* LocationPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFB40B05EDBF97F812E66E17 /* LocationPickerSheet.swift */; };
+		DFBE2CB3937CE549FC3EBBC7 /* ProfileSwitcherSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D51368358D7544EE0753DA4 /* ProfileSwitcherSheet.swift */; };
+		EB1C1756AE88A047D68ED619 /* GuideViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5649BAF8E1939755359CB518 /* GuideViews.swift */; };
+		EBAA7D05EF119C7850FDBAC9 /* transfer_hub_guides.json in Resources */ = {isa = PBXBuildFile; fileRef = 7D395119E30020A683A5F50F /* transfer_hub_guides.json */; };
+		F55EDCB52AAA940D4B7DD2D0 /* default_profile.template.json in Resources */ = {isa = PBXBuildFile; fileRef = 8CB6C404FA32ED2423ECF384 /* default_profile.template.json */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		081A989E6D0E7F0101905D77 /* CandidateRoutePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandidateRoutePickerView.swift; sourceTree = "<group>"; };
+		08BB4CE473EC4539E9C9132C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		0DE4D8BC9C5C5C4E3D7504A3 /* MapLinkParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLinkParser.swift; sourceTree = "<group>"; };
+		2A260DB4F298EDB359D4A62E /* HKBusCommuteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HKBusCommuteApp.swift; sourceTree = "<group>"; };
+		432551C8E304B82DC3FCF0CA /* ActiveNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveNavigationView.swift; sourceTree = "<group>"; };
+		4D51368358D7544EE0753DA4 /* ProfileSwitcherSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSwitcherSheet.swift; sourceTree = "<group>"; };
+		5649BAF8E1939755359CB518 /* GuideViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideViews.swift; sourceTree = "<group>"; };
+		56B75F2A809CCC1B08107B47 /* BusCountdownRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusCountdownRingView.swift; sourceTree = "<group>"; };
+		589FC3E593892C41B502FFEB /* CommuteFFI.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = CommuteFFI.xcframework; path = "../ios-artifacts/CommuteFFI.xcframework"; sourceTree = "<group>"; };
+		5D9C9D61E89C37CE70357584 /* WarmCardStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmCardStyle.swift; sourceTree = "<group>"; };
+		615B4EF4E4788CD253762AA9 /* MotionTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTokens.swift; sourceTree = "<group>"; };
+		627A2BD0D187F42705F8B2BF /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		7A2630071771E41FCFA05DF6 /* EngineStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineStore.swift; sourceTree = "<group>"; };
+		7D395119E30020A683A5F50F /* transfer_hub_guides.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = transfer_hub_guides.json; sourceTree = "<group>"; };
+		848B9835FD5F34747B482D60 /* NavigationStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationStep.swift; sourceTree = "<group>"; };
+		8CB6C404FA32ED2423ECF384 /* default_profile.template.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = default_profile.template.json; sourceTree = "<group>"; };
+		9F6C409E500739B66AD70D01 /* commute.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; path = commute.sqlite; sourceTree = "<group>"; };
+		ACAF3B8D9B9ADF549490A18E /* WarmTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmTheme.swift; sourceTree = "<group>"; };
+		AFB40B05EDBF97F812E66E17 /* LocationPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerSheet.swift; sourceTree = "<group>"; };
+		B5C9FE6B3CA9D26690F83A67 /* commute_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = commute_ffi.swift; sourceTree = "<group>"; };
+		B62102EFB51004624C51886B /* HKBusCommute.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HKBusCommute.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B67F6490BE22C4EF15A4CA1B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D0142A854198455B6B0391C5 /* CatMoodState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatMoodState.swift; sourceTree = "<group>"; };
+		E4992F7E2C04C7E415722B04 /* RouteSummaryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteSummaryCardView.swift; sourceTree = "<group>"; };
+		E5EB2CEB00E04E78F61F6B0D /* CustomRouteBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomRouteBuilderView.swift; sourceTree = "<group>"; };
+		EE46C05473EF58A56C5971A8 /* LazyCatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LazyCatView.swift; sourceTree = "<group>"; };
+		F6971234FBEC76418FC6A5CE /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
+		F7CDD83333B094B9923ED3A4 /* CompassGuideCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassGuideCardView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		34102CD4D6847391DA1503BA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				130A2D2B12CBBE6E6CBC2F16 /* CommuteFFI.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		00A358D605EC54A1C3668C37 = {
+			isa = PBXGroup;
+			children = (
+				CEE0FC9293EC898F29A3D276 /* Generated */,
+				64F2AAA47E92302BC119C071 /* HKBusCommute */,
+				52BA6022F83B9F3E5A3C20A0 /* Frameworks */,
+				9BB24ECCEB0485FD6B6A0739 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		013A82C8E8B0E2C042F323A9 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D0142A854198455B6B0391C5 /* CatMoodState.swift */,
+				848B9835FD5F34747B482D60 /* NavigationStep.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		52BA6022F83B9F3E5A3C20A0 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				589FC3E593892C41B502FFEB /* CommuteFFI.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		64F2AAA47E92302BC119C071 /* HKBusCommute */ = {
+			isa = PBXGroup;
+			children = (
+				B67F6490BE22C4EF15A4CA1B /* Assets.xcassets */,
+				9F6C409E500739B66AD70D01 /* commute.sqlite */,
+				08BB4CE473EC4539E9C9132C /* ContentView.swift */,
+				8CB6C404FA32ED2423ECF384 /* default_profile.template.json */,
+				F6971234FBEC76418FC6A5CE /* DiscoverView.swift */,
+				7A2630071771E41FCFA05DF6 /* EngineStore.swift */,
+				5649BAF8E1939755359CB518 /* GuideViews.swift */,
+				2A260DB4F298EDB359D4A62E /* HKBusCommuteApp.swift */,
+				0DE4D8BC9C5C5C4E3D7504A3 /* MapLinkParser.swift */,
+				7D395119E30020A683A5F50F /* transfer_hub_guides.json */,
+				75EF4E041F3363CC8958E6B9 /* Components */,
+				E9AEEC3C93BF040F2C30CF6B /* DesignSystem */,
+				013A82C8E8B0E2C042F323A9 /* Models */,
+				D5785CCFE3CBA5CB3615E54A /* Views */,
+			);
+			path = HKBusCommute;
+			sourceTree = "<group>";
+		};
+		75EF4E041F3363CC8958E6B9 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				56B75F2A809CCC1B08107B47 /* BusCountdownRingView.swift */,
+				F7CDD83333B094B9923ED3A4 /* CompassGuideCardView.swift */,
+				EE46C05473EF58A56C5971A8 /* LazyCatView.swift */,
+				E4992F7E2C04C7E415722B04 /* RouteSummaryCardView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		9BB24ECCEB0485FD6B6A0739 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B62102EFB51004624C51886B /* HKBusCommute.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CEE0FC9293EC898F29A3D276 /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				B5C9FE6B3CA9D26690F83A67 /* commute_ffi.swift */,
+			);
+			path = Generated;
+			sourceTree = "<group>";
+		};
+		D5785CCFE3CBA5CB3615E54A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				432551C8E304B82DC3FCF0CA /* ActiveNavigationView.swift */,
+				081A989E6D0E7F0101905D77 /* CandidateRoutePickerView.swift */,
+				E5EB2CEB00E04E78F61F6B0D /* CustomRouteBuilderView.swift */,
+				627A2BD0D187F42705F8B2BF /* HomeView.swift */,
+				AFB40B05EDBF97F812E66E17 /* LocationPickerSheet.swift */,
+				4D51368358D7544EE0753DA4 /* ProfileSwitcherSheet.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		E9AEEC3C93BF040F2C30CF6B /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				615B4EF4E4788CD253762AA9 /* MotionTokens.swift */,
+				5D9C9D61E89C37CE70357584 /* WarmCardStyle.swift */,
+				ACAF3B8D9B9ADF549490A18E /* WarmTheme.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E14388DC14FAD289A81C35A1 /* HKBusCommute */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D285443835C1D9D218ECE304 /* Build configuration list for PBXNativeTarget "HKBusCommute" */;
+			buildPhases = (
+				0CDD69B4E261D4FDA09744B3 /* Sources */,
+				CDA654B30F7E59BD238F75CF /* Resources */,
+				34102CD4D6847391DA1503BA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HKBusCommute;
+			packageProductDependencies = (
+			);
+			productName = HKBusCommute;
+			productReference = B62102EFB51004624C51886B /* HKBusCommute.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6B8188ACB25134DAD51CCACA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 5B6E2EE762C84398900E1376 /* Build configuration list for PBXProject "HKBusCommute" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 00A358D605EC54A1C3668C37;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9BB24ECCEB0485FD6B6A0739 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E14388DC14FAD289A81C35A1 /* HKBusCommute */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CDA654B30F7E59BD238F75CF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4805502DC274DEA634D4C381 /* Assets.xcassets in Resources */,
+				8796662D8F515ADFD3498C8A /* commute.sqlite in Resources */,
+				F55EDCB52AAA940D4B7DD2D0 /* default_profile.template.json in Resources */,
+				EBAA7D05EF119C7850FDBAC9 /* transfer_hub_guides.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0CDD69B4E261D4FDA09744B3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22BA464D421B3954983BB24E /* ActiveNavigationView.swift in Sources */,
+				24C3262B1420F648B63E8730 /* BusCountdownRingView.swift in Sources */,
+				80CC0F49848664CDD6F27AA7 /* CandidateRoutePickerView.swift in Sources */,
+				4B6F04E74AC78855EBD4E847 /* CatMoodState.swift in Sources */,
+				23B977DB1FCE83E4FFCB276A /* CompassGuideCardView.swift in Sources */,
+				A60F3498FACDF4ED545E596C /* ContentView.swift in Sources */,
+				42790058252ED7A491AECB56 /* CustomRouteBuilderView.swift in Sources */,
+				73E0540B1C984B898F7CF475 /* DiscoverView.swift in Sources */,
+				085BC94778382230CAA68585 /* EngineStore.swift in Sources */,
+				EB1C1756AE88A047D68ED619 /* GuideViews.swift in Sources */,
+				4F021E5EA1824DB6A263FEF5 /* HKBusCommuteApp.swift in Sources */,
+				56142FBE48DF80B5211907DA /* HomeView.swift in Sources */,
+				61C500411944BCD8C30286E2 /* LazyCatView.swift in Sources */,
+				C189DB54CE99198AE6E45938 /* LocationPickerSheet.swift in Sources */,
+				9DB5DD55AAC52F356E801962 /* MapLinkParser.swift in Sources */,
+				3E05E1F186E4B0AE66C0BC0F /* MotionTokens.swift in Sources */,
+				565D2BA92DF27EDE1F69DEE4 /* NavigationStep.swift in Sources */,
+				DFBE2CB3937CE549FC3EBBC7 /* ProfileSwitcherSheet.swift in Sources */,
+				4D34D3264D40CE9653E27B51 /* RouteSummaryCardView.swift in Sources */,
+				6B3B47B2D87D241E77839F8D /* WarmCardStyle.swift in Sources */,
+				82E6200BDA9FA5B6E1E9ECA9 /* WarmTheme.swift in Sources */,
+				5D1E45FBE36970917BB0C695 /* commute_ffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3BEC6D5AF60740D4ADCF7DA6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				ENABLE_BITCODE = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(SRCROOT)/../ios-artifacts",
+					"\"../ios-artifacts\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HKBusCommute/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"-lc++",
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					CoreLocation,
+					"-framework",
+					MapKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hkbus.commute;
+				PRODUCT_NAME = HKBusCommute;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AF148A567B5913B873781D56 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				ENABLE_BITCODE = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(SRCROOT)/../ios-artifacts",
+					"\"../ios-artifacts\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HKBusCommute/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"-lc++",
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					CoreLocation,
+					"-framework",
+					MapKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hkbus.commute;
+				PRODUCT_NAME = HKBusCommute;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C002D615E2B88006B7B1EF50 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F5C273F4A52752E8AC5270ED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5B6E2EE762C84398900E1376 /* Build configuration list for PBXProject "HKBusCommute" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F5C273F4A52752E8AC5270ED /* Debug */,
+				C002D615E2B88006B7B1EF50 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D285443835C1D9D218ECE304 /* Build configuration list for PBXNativeTarget "HKBusCommute" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3BEC6D5AF60740D4ADCF7DA6 /* Debug */,
+				AF148A567B5913B873781D56 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6B8188ACB25134DAD51CCACA /* Project object */;
+}

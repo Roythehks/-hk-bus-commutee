@@ -1,0 +1,22 @@
+{
+  "id": "default",
+  "name": "中環 to 尖沙咀",
+  "origin": {
+    "id": "origin",
+    "label": "中環",
+    "lat": 22.281900,
+    "lon": 114.158900
+  },
+  "destination": {
+    "id": "destination",
+    "label": "尖沙咀",
+    "lat": 22.297400,
+    "lon": 114.172200
+  },
+  "deadline_hhmm": "09:00",
+  "safety_buffer_mins": 5,
+  "allow_auto_discover": true,
+  "walk_after_mins": 8,
+  "final_walk_note": "落車後步行前往目的地，請預留過路時間",
+  "plans": []
+}
