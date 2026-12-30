@@ -183,6 +183,10 @@ fn evaluate_leg(
         }
 
         // No catchable live ETA: either missed the visible 3, or no live ETA at all.
+        // After the last trip, do not invent another bus from headway.
+        if service_finished(&rows) || last_trip_only(&live) {
+            continue;
+        }
         if live.len() >= 2 {
             let last_eta = live.iter().filter_map(|e| e.eta).max().unwrap();
             if arrive_at_stop > last_eta {
@@ -245,6 +249,7 @@ fn evaluate_leg(
             ride_mins_typical: best.ride_typical,
             ride_mins_p85: best.ride_p85,
             confidence,
+            served: true,
             alight_guide: guide,
         }));
     }
@@ -293,11 +298,23 @@ fn evaluate_leg(
             ride_mins_typical: ride.typical,
             ride_mins_p85: ride.p85,
             confidence,
+            served: true,
             alight_guide: guide,
         }));
     }
 
-    let warning = if all_null || !saw_any_eta_row {
+    let last_bus_gone = leg.options.iter().any(|option| {
+        let rows = input.snapshot.etas_for(
+            &option.board_stop_id,
+            &option.route,
+            option.direction,
+            &option.service_type,
+        );
+        service_finished(&rows) || last_trip_only(&rows.iter().copied().filter(|e| e.eta.is_some()).collect::<Vec<_>>())
+    });
+    let warning = if last_bus_gone {
+        "暫無班次：最後班次已過".into()
+    } else if all_null || !saw_any_eta_row {
         "暫無班次：實時 ETA 為空或未有班次資料".into()
     } else {
         "暫無班次：可見班次均已無法趕上".into()
@@ -340,8 +357,20 @@ fn dummy_late_eval(
         ride_mins_typical: option.ride_mins_typical,
         ride_mins_p85: option.ride_mins_p85,
         confidence: WaitConfidence::Projected,
+        served: false,
         alight_guide: guide,
     }
+}
+
+fn service_finished(rows: &[&EtaRecord]) -> bool {
+    rows.iter().any(|row| {
+        let remark = row.remark_tc.as_str();
+        remark.contains("最後班次已過") || remark.contains("服務時間已過")
+    })
+}
+
+fn last_trip_only(live: &[&EtaRecord]) -> bool {
+    !live.is_empty() && live.iter().all(|row| row.remark_tc.contains("最後班次"))
 }
 
 #[derive(Clone)]
@@ -804,6 +833,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(eval_null.status, ArrivalStatus::Late);
+        assert!(!eval_null.legs[0].served);
         assert!(eval_null.warnings.iter().any(|w| w.contains("暫無班次")));
 
         let plan_sched = plan_null.clone();
@@ -835,8 +865,81 @@ mod tests {
         )
         .unwrap();
         assert_eq!(eval_s.legs[0].confidence, WaitConfidence::ScheduledOnly);
+        assert!(eval_s.legs[0].served);
         assert!(eval_s.warnings.iter().any(|w| w.contains("原定班次")));
         assert_ne!(eval_s.status, ArrivalStatus::Safe);
+    }
+
+    #[test]
+    fn missed_last_bus_is_not_projected_as_another_trip() {
+        let plan = CommutePlan {
+            id: "direct_11".into(),
+            name: "直達".into(),
+            walk_after_mins: 0,
+            final_walk_note: None,
+            legs: vec![Leg {
+                walk_before_mins: 0,
+                transfer_override_key: None,
+                options: vec![option("11D", "HOME_11D", "SSP", 30, 38, 15)],
+            }],
+        };
+        let profile = profile_with(plan.clone(), None);
+        let mut last = eta(
+            "HOME_11D",
+            "11D",
+            1,
+            Some("2026-12-30T01:02:00+08:00"),
+            false,
+        );
+        last.remark_tc = "最後班次".into();
+        let snap = snapshot(vec![last]);
+        let g = graph();
+        let eval = evaluate_plan(
+            &profile,
+            &plan,
+            &EvalInput {
+                now: ts("2026-12-30T01:07:00+08:00"),
+                snapshot: &snap,
+                graph: &g,
+            },
+        )
+        .unwrap();
+        assert!(!eval.legs[0].served);
+        assert!(eval.warnings.iter().any(|w| w.contains("最後班次已過")));
+        assert_eq!(eval.status, ArrivalStatus::Late);
+    }
+
+    #[test]
+    fn overnight_null_eta_is_no_service() {
+        let plan = CommutePlan {
+            id: "direct_11".into(),
+            name: "直達".into(),
+            walk_after_mins: 0,
+            final_walk_note: None,
+            legs: vec![Leg {
+                walk_before_mins: 3,
+                transfer_override_key: None,
+                options: vec![option("11D", "HOME_11D", "SSP", 30, 38, 15)],
+            }],
+        };
+        let profile = profile_with(plan.clone(), None);
+        let mut row = eta("HOME_11D", "11D", 1, None, false);
+        row.remark_tc = "最後班次已過".into();
+        let snap = snapshot(vec![row]);
+        let g = graph();
+        let eval = evaluate_plan(
+            &profile,
+            &plan,
+            &EvalInput {
+                now: ts("2026-12-30T01:07:00+08:00"),
+                snapshot: &snap,
+                graph: &g,
+            },
+        )
+        .unwrap();
+        assert!(!eval.legs[0].served);
+        assert_eq!(eval.legs[0].wait_mins_typical, 0);
+        assert!(eval.warnings.iter().any(|w| w.contains("暫無班次")));
     }
 
     /// 7. 09:00 three-level lights and score ordering.

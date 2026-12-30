@@ -198,6 +198,7 @@ pub struct EvaluatedLeg {
     pub ride_mins_typical: u16,
     pub ride_mins_p85: u16,
     pub confidence: WaitConfidence,
+    pub served: bool,
     pub alight_guide: AlightAndWalkGuide,
 }
 

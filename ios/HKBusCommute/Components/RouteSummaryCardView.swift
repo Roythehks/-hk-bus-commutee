@@ -18,7 +18,7 @@ struct RouteSummaryCardView: View {
                     Text("預計抵達")
                         .font(.warmRounded(.caption2, weight: .medium))
                         .foregroundStyle(WarmTheme.textSecondary)
-                    Text(TimeFormat.hhmm(plan.etaTypicalIso))
+                    Text(noService ? "--:--" : TimeFormat.hhmm(plan.etaTypicalIso))
                         .font(.warmRounded(.title3, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(WarmTheme.textPrimary)
@@ -63,7 +63,14 @@ struct RouteSummaryCardView: View {
         return routes.prefix(3).joined(separator: " / ") + " 等\(routes.count)條"
     }
 
+    private var noService: Bool {
+        plan.legs.first.map { !$0.served } ?? true
+    }
+
     private var statusLine: String {
+        if noService {
+            return "暫無班次"
+        }
         if isFreeDeparture {
             return "自由出發模式"
         }
@@ -79,6 +86,7 @@ struct RouteSummaryCardView: View {
     }
 
     private var isFreeDeparture: Bool {
+        if noService { return false }
         if let margin = plan.marginMinsTypical, margin < -90 {
             return true
         }
@@ -86,6 +94,7 @@ struct RouteSummaryCardView: View {
     }
 
     private var statusIcon: String {
+        if noService { return "moon.zzz.fill" }
         if isFreeDeparture { return "leaf.fill" }
         switch plan.status {
         case .safe: return "checkmark.circle.fill"

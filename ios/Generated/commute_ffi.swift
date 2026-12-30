@@ -1558,11 +1558,12 @@ public struct EvaluatedLeg {
     public var rideMinsTypical: UInt16
     public var rideMinsP85: UInt16
     public var confidence: WaitConfidence
+    public var served: Bool
     public var alightGuide: AlightAndWalkGuide
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(chosenRoute: String, poolRoutes: [String], boardStopName: String, boardBayCode: String?, boardingTimeIso: String, waitMinsTypical: UInt16, waitMinsP85: UInt16, rideMinsTypical: UInt16, rideMinsP85: UInt16, confidence: WaitConfidence, alightGuide: AlightAndWalkGuide) {
+    public init(chosenRoute: String, poolRoutes: [String], boardStopName: String, boardBayCode: String?, boardingTimeIso: String, waitMinsTypical: UInt16, waitMinsP85: UInt16, rideMinsTypical: UInt16, rideMinsP85: UInt16, confidence: WaitConfidence, served: Bool, alightGuide: AlightAndWalkGuide) {
         self.chosenRoute = chosenRoute
         self.poolRoutes = poolRoutes
         self.boardStopName = boardStopName
@@ -1573,6 +1574,7 @@ public struct EvaluatedLeg {
         self.rideMinsTypical = rideMinsTypical
         self.rideMinsP85 = rideMinsP85
         self.confidence = confidence
+        self.served = served
         self.alightGuide = alightGuide
     }
 }
@@ -1614,6 +1616,9 @@ extension EvaluatedLeg: Equatable, Hashable {
         if lhs.confidence != rhs.confidence {
             return false
         }
+        if lhs.served != rhs.served {
+            return false
+        }
         if lhs.alightGuide != rhs.alightGuide {
             return false
         }
@@ -1631,6 +1636,7 @@ extension EvaluatedLeg: Equatable, Hashable {
         hasher.combine(rideMinsTypical)
         hasher.combine(rideMinsP85)
         hasher.combine(confidence)
+        hasher.combine(served)
         hasher.combine(alightGuide)
     }
 }
@@ -1654,6 +1660,7 @@ public struct FfiConverterTypeEvaluatedLeg: FfiConverterRustBuffer {
                 rideMinsTypical: FfiConverterUInt16.read(from: &buf), 
                 rideMinsP85: FfiConverterUInt16.read(from: &buf), 
                 confidence: FfiConverterTypeWaitConfidence.read(from: &buf), 
+                served: FfiConverterBool.read(from: &buf), 
                 alightGuide: FfiConverterTypeAlightAndWalkGuide.read(from: &buf)
         )
     }
@@ -1669,6 +1676,7 @@ public struct FfiConverterTypeEvaluatedLeg: FfiConverterRustBuffer {
         FfiConverterUInt16.write(value.rideMinsTypical, into: &buf)
         FfiConverterUInt16.write(value.rideMinsP85, into: &buf)
         FfiConverterTypeWaitConfidence.write(value.confidence, into: &buf)
+        FfiConverterBool.write(value.served, into: &buf)
         FfiConverterTypeAlightAndWalkGuide.write(value.alightGuide, into: &buf)
     }
 }
