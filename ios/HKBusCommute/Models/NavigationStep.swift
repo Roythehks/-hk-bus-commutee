@@ -41,7 +41,7 @@ enum NavigationStepBuilder {
             let isLast = index == legs.count - 1
             let boardTime = TimeFormat.date(from: leg.boardingTimeIso)
             let rideEnd = boardTime?.addingTimeInterval(TimeInterval(leg.rideMinsTypical) * 60)
-            let pool = leg.poolRoutes.isEmpty ? leg.chosenRoute : leg.poolRoutes.joined(separator: " / ")
+            let pool = shortRoutePool(leg.poolRoutes.isEmpty ? [leg.chosenRoute] : leg.poolRoutes)
 
             steps.append(
                 NavigationStep(
@@ -97,7 +97,7 @@ enum NavigationStepBuilder {
 
             if !isLast {
                 let next = legs[index + 1]
-                let nextPool = next.poolRoutes.isEmpty ? next.chosenRoute : next.poolRoutes.joined(separator: " / ")
+                let nextPool = shortRoutePool(next.poolRoutes.isEmpty ? [next.chosenRoute] : next.poolRoutes)
                 steps.append(
                     NavigationStep(
                         id: "\(evaluation.planId)-transfer-\(index)",
@@ -174,6 +174,13 @@ enum NavigationStepBuilder {
         case .wait, .transferWalk:
             return 20 * 60
         }
+    }
+
+    static func shortRoutePool(_ routes: [String]) -> String {
+        if routes.count <= 3 {
+            return routes.joined(separator: " / ")
+        }
+        return routes.prefix(3).joined(separator: " / ") + " 等\(routes.count)條"
     }
 
     private static func waitDetails(_ leg: EvaluatedLeg) -> [String] {
