@@ -3,7 +3,7 @@ import SwiftUI
 struct DiscoverView: View {
     @EnvironmentObject private var store: EngineStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var deadline = "18:00"
+    @State private var arriveAt = DiscoverView.defaultArriveAt()
     @State private var catMood: CatMoodState = .sleeping
     @State private var waking = false
     @State private var activePlan: PlanEvaluation?
@@ -17,7 +17,7 @@ struct DiscoverView: View {
                     VStack(spacing: 8) {
                         CatSpeechBubble(text: petSpeech ?? discoverSpeech)
                         LazyCatView(mood: catMood, compact: true, onPet: petTheCat)
-                        Text("以目前通勤檔的起點與終點，搵出今日可以慢慢揀的純巴士方案。")
+                        Text("揀一個到達時間，搵出大約那時抵達的純巴士方案。")
                             .font(.warmRounded(.footnote))
                             .foregroundStyle(WarmTheme.textSecondary)
                             .lineSpacing(4)
@@ -25,16 +25,21 @@ struct DiscoverView: View {
                     }
                     .frame(maxWidth: .infinity)
                     HStack {
-                        Text("達標時間")
+                        Text("到達時間")
                             .font(.warmRounded(.subheadline, weight: .medium))
-                        TextField("HH:MM", text: $deadline)
-                            .font(.warmRounded(.body))
-                            .monospacedDigit()
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(WarmTheme.bgCard, in: Capsule())
-                            .overlay(Capsule().stroke(WarmTheme.cardStroke, lineWidth: 1))
-                            .frame(width: 96)
+                        DatePicker(
+                            "到達時間",
+                            selection: $arriveAt,
+                            displayedComponents: .hourAndMinute
+                        )
+                        .labelsHidden()
+                        .datePickerStyle(.compact)
+                        .environment(\.locale, Locale(identifier: "zh_HK"))
+                        .environment(\.timeZone, TimeZone(identifier: "Asia/Hong_Kong") ?? .current)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(WarmTheme.bgCard, in: Capsule())
+                        .overlay(Capsule().stroke(WarmTheme.cardStroke, lineWidth: 1))
                         Spacer()
                         Button("開始搵路") {
                             catMood = .peeking
@@ -93,6 +98,19 @@ struct DiscoverView: View {
                     .environmentObject(store)
             }
         }
+    }
+
+    private var deadline: String {
+        TimeFormat.hhmm(from: arriveAt)
+    }
+
+    private static func defaultArriveAt() -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Hong_Kong") ?? .current
+        var parts = calendar.dateComponents([.year, .month, .day], from: Date())
+        parts.hour = 18
+        parts.minute = 0
+        return calendar.date(from: parts) ?? Date()
     }
 
     private var discoverSpeech: String {

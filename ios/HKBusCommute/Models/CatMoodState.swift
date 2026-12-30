@@ -85,6 +85,10 @@ enum CatSpeechBank {
                 return ["而家未有班次，聽朝先再出門。", "尾班已過，返去瞓都得。"]
             }
             let mins = remainingMins ?? step.waitMins ?? 0
+            if mins > 90, let board = step.targetDate {
+                let time = TimeFormat.hhmm(from: board)
+                return ["預計 \(time) 上車，到時再出門。", "而家未使出門，出發前再睇實時班次。"]
+            }
             if mins <= 1 {
                 return ["就到站啦！", "車就到，行快兩步～"]
             }

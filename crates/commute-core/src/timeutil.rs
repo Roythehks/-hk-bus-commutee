@@ -24,6 +24,18 @@ pub fn parse_hhmm_on_date(
         .ok_or_else(|| CommuteError::InvalidArgument(format!("ambiguous local time {hhmm}")))
 }
 
+/// Resolve `HH:MM` onto today, or tomorrow when that clock time is already well past.
+pub fn resolve_hhmm(
+    hhmm: &str,
+    now: DateTime<FixedOffset>,
+) -> Result<DateTime<FixedOffset>> {
+    let mut target = parse_hhmm_on_date(hhmm, now)?;
+    if target < now - chrono::Duration::minutes(20) {
+        target += chrono::Duration::days(1);
+    }
+    Ok(target)
+}
+
 /// Floor a timestamp to a 15-minute bucket label `HH:MM`.
 pub fn time_bucket_15(ts: DateTime<FixedOffset>) -> String {
     let minute = (ts.minute() / 15) * 15;
