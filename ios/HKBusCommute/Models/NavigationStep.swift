@@ -21,6 +21,7 @@ struct NavigationStep: Identifiable, Equatable {
     let boardStopName: String
     let boardBayCode: String?
     let confidence: WaitConfidence?
+    let served: Bool
     let headline: String
     let detailLines: [String]
     let landmarkNote: String?
@@ -47,25 +48,26 @@ enum NavigationStepBuilder {
                 NavigationStep(
                     id: "\(evaluation.planId)-wait-\(index)",
                     kind: .wait,
-                    title: index == 0 ? "行去車站等車" : "轉車後等車",
-                    timerTitle: "距離 \(leg.chosenRoute) 到站",
-                    targetDate: boardTime,
+                    title: leg.served ? (index == 0 ? "行去車站等車" : "轉車後等車") : "暫無班次",
+                    timerTitle: leg.served ? "距離 \(leg.chosenRoute) 到站" : "暫無班次",
+                    targetDate: leg.served ? boardTime : nil,
                     arrivalDate: nil,
                     walkMins: nil,
-                    waitMins: Int(leg.waitMinsTypical),
+                    waitMins: leg.served ? Int(leg.waitMinsTypical) : nil,
                     rideMins: nil,
                     routeLabel: pool,
                     boardStopName: leg.boardStopName,
                     boardBayCode: leg.boardBayCode,
-                    confidence: leg.confidence,
-                    headline: "準備搭 \(leg.chosenRoute)",
-                    detailLines: waitDetails(leg),
+                    confidence: leg.served ? leg.confidence : nil,
+                    served: leg.served,
+                    headline: leg.served ? "準備搭 \(leg.chosenRoute)" : "而家未有班次",
+                    detailLines: leg.served ? waitDetails(leg) : ["\(leg.boardStopName) 暫時未有可上班次"],
                     landmarkNote: nil,
                     prevStopName: nil,
                     alightStopName: leg.alightGuide.alightStopName,
                     alightBayCode: leg.alightGuide.alightBayCode,
                     guide: nil,
-                    primaryAction: "我上咗車啦 ➔"
+                    primaryAction: leg.served ? "我上咗車啦 ➔" : "返去再瞓"
                 )
             )
 
@@ -84,6 +86,7 @@ enum NavigationStepBuilder {
                     boardStopName: leg.boardStopName,
                     boardBayCode: leg.boardBayCode,
                     confidence: leg.confidence,
+                    served: true,
                     headline: bellHeadline(leg),
                     detailLines: rideDetails(leg),
                     landmarkNote: leg.alightGuide.landmarkNote,
@@ -113,6 +116,7 @@ enum NavigationStepBuilder {
                         boardStopName: next.boardStopName,
                         boardBayCode: next.boardBayCode,
                         confidence: next.confidence,
+                        served: next.served,
                         headline: leg.alightGuide.headline,
                         detailLines: leg.alightGuide.stepInstructions,
                         landmarkNote: leg.alightGuide.landmarkNote,
@@ -139,6 +143,7 @@ enum NavigationStepBuilder {
                         boardStopName: leg.boardStopName,
                         boardBayCode: leg.boardBayCode,
                         confidence: nil,
+                        served: true,
                         headline: leg.alightGuide.headline,
                         detailLines: leg.alightGuide.stepInstructions,
                         landmarkNote: leg.alightGuide.landmarkNote,

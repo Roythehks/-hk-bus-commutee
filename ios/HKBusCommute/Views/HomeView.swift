@@ -165,7 +165,10 @@ struct HomeView: View {
     }
 
     private var currentSpeech: String {
-        CatSpeechBank.line(
+        if store.plans.first?.legs.first?.served == false {
+            return "而家未有班次，聽朝先再出門。"
+        }
+        return CatSpeechBank.line(
             for: catMood,
             status: store.plans.first?.status,
             step: nil,

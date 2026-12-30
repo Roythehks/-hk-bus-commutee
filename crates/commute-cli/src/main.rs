@@ -505,6 +505,14 @@ fn print_plan(eval: &PlanEvaluation) {
         );
     }
     for (i, leg) in eval.legs.iter().enumerate() {
+        if !leg.served {
+            println!(
+                "第{}程  {}  暫無班次",
+                i + 1,
+                leg.pool_routes.join("／")
+            );
+            continue;
+        }
         println!(
             "第{}程  選乘 {}（併線 {}）  信心 {}",
             i + 1,

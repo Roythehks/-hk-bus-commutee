@@ -160,17 +160,32 @@ struct ActiveNavigationView: View {
                 .scaleEffect(reduceMotion || revealed ? 1 : 0.96)
                 .animation(WarmMotion.stagger(1, reduceMotion: reduceMotion), value: revealed)
 
-                BusCountdownRingView(
-                    title: step.timerTitle,
-                    remainingSeconds: remaining,
-                    arrivalDate: step.arrivalDate,
-                    walkMins: step.walkMins,
-                    kind: step.kind,
-                    subtitle: timerSubtitle(step),
-                    totalSeconds: NavigationStepBuilder.countdownWindow(for: step)
-                )
-                .opacity(revealed ? 1 : 0)
-                .animation(WarmMotion.stagger(1, reduceMotion: reduceMotion), value: revealed)
+                if step.kind == .wait && !step.served {
+                    VStack(spacing: 8) {
+                        Text("暫無班次")
+                            .font(.warmRounded(.title, weight: .bold))
+                            .foregroundStyle(WarmTheme.textPrimary)
+                        Text(timerSubtitle(step))
+                            .font(.warmRounded(.footnote))
+                            .foregroundStyle(WarmTheme.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 28)
+                    .opacity(revealed ? 1 : 0)
+                    .animation(WarmMotion.stagger(1, reduceMotion: reduceMotion), value: revealed)
+                } else {
+                    BusCountdownRingView(
+                        title: step.timerTitle,
+                        remainingSeconds: remaining,
+                        arrivalDate: step.arrivalDate,
+                        walkMins: step.walkMins,
+                        kind: step.kind,
+                        subtitle: timerSubtitle(step),
+                        totalSeconds: NavigationStepBuilder.countdownWindow(for: step)
+                    )
+                    .opacity(revealed ? 1 : 0)
+                    .animation(WarmMotion.stagger(1, reduceMotion: reduceMotion), value: revealed)
+                }
 
                 focusCard(step)
                     .opacity(revealed ? 1 : 0)
@@ -278,11 +293,15 @@ struct ActiveNavigationView: View {
     private var bottomBar: some View {
         VStack(spacing: 10) {
             Button(currentStep?.primaryAction ?? "下一步") {
-                advance()
+                if currentStep?.served == false {
+                    dismiss()
+                } else {
+                    advance()
+                }
             }
             .buttonStyle(WarmCapsuleButtonStyle())
 
-            if currentStep?.kind == .wait {
+            if currentStep?.kind == .wait, currentStep?.served != false {
                 Button("錯過咗呢班？重新計算下一班") {
                     Task { await recalculate() }
                 }
@@ -302,6 +321,9 @@ struct ActiveNavigationView: View {
     private func timerSubtitle(_ step: NavigationStep) -> String {
         switch step.kind {
         case .wait:
+            if !step.served {
+                return "尾班已過或未有下一班"
+            }
             let time = step.targetDate.map(TimeFormat.hhmm(from:)) ?? "--:--"
             let gps = step.confidence?.label ?? ""
             return "預計 \(time) 上車 · \(gps)"

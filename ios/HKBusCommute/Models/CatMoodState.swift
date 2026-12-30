@@ -81,6 +81,9 @@ enum CatSpeechBank {
     private static func guidingLines(for step: NavigationStep, remainingMins: Int?) -> [String] {
         switch step.kind {
         case .wait:
+            if !step.served {
+                return ["而家未有班次，聽朝先再出門。", "尾班已過，返去瞓都得。"]
+            }
             let mins = remainingMins ?? step.waitMins ?? 0
             if mins <= 1 {
                 return ["就到站啦！", "車就到，行快兩步～"]

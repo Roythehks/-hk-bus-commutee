@@ -481,6 +481,7 @@ pub struct EvaluatedLeg {
     pub ride_mins_typical: u16,
     pub ride_mins_p85: u16,
     pub confidence: WaitConfidence,
+    pub served: bool,
     pub alight_guide: AlightAndWalkGuide,
 }
 
@@ -520,6 +521,7 @@ fn map_eval(eval: CorePlanEvaluation) -> PlanEvaluation {
                 ride_mins_typical: leg.ride_mins_typical,
                 ride_mins_p85: leg.ride_mins_p85,
                 confidence: leg.confidence.into(),
+                served: leg.served,
                 alight_guide: AlightAndWalkGuide {
                     prev_stop_name: leg.alight_guide.prev_stop_name,
                     alight_stop_name: leg.alight_guide.alight_stop_name,
